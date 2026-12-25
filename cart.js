@@ -1,14 +1,16 @@
 (function () {
   "use strict";
+  if (window.__FM_CART_LOADED) return;
+  window.__FM_CART_LOADED = true;
   var PHONE = "989122127283";
   var cart = new Map();
   var css = [
     ".fm-add-cart{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;padding:9px 10px;background:#d72d3c;color:#fff;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}",
     ".fm-cart-fab{position:fixed;z-index:9998;left:16px;bottom:18px;border:0;border-radius:999px;padding:14px 18px;background:#101d35;color:#fff;font-weight:700;box-shadow:0 6px 24px #0004;cursor:pointer}",
     ".fm-cart-fab b{background:#b51f32;border-radius:50%;padding:2px 7px}",
-    ".fm-cart-panel{position:fixed;z-index:9999;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center}",
+    ".fm-cart-panel{position:fixed;z-index:9999;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}",
     ".fm-cart-panel.open{display:flex}",
-    ".fm-cart-box{background:#fff;color:#18243a;width:min(100%,560px);max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px;font-family:Tahoma,Arial,sans-serif}",
+    ".fm-cart-box{background:#fff;color:#18243a;width:min(100%,560px);max-height:calc(100dvh - 16px);max-height:calc(100vh - 16px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box;border-radius:20px 20px 0 0;padding:20px;font-family:Tahoma,Arial,sans-serif}",
     ".fm-cart-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eee}",
     ".fm-cart-name{flex:1;font-size:13px;line-height:1.8}",
     ".fm-cart-qty{display:flex;align-items:center;gap:7px}",
