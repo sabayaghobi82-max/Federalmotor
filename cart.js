@@ -56,6 +56,35 @@
     cart.forEach(function (p) { count += p.qty; });
     document.getElementById("fm-cart-count").textContent = format(count);
   }
+  function addToCart(id, quantity) {
+    var product = getProduct(id);
+    if (!product) return false;
+    var key = String(product.id);
+    var item = cart.get(key) || {
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      unit: unitPrice(product.price),
+      qty: 0
+    };
+    item.qty += Math.max(1, Number(quantity) || 1);
+    cart.set(key, item);
+    updateCount();
+    return true;
+  }
+  function getCartQty(id) {
+    var item = cart.get(String(id));
+    return item ? item.qty : 0;
+  }
+  function removeFromCart(id) {
+    cart.delete(String(id));
+    updateCount();
+    renderCart();
+  }
+  window.FM_CART_ADD = addToCart;
+  window.FM_CART_GET_QTY = getCartQty;
+  window.FM_CART_REMOVE = removeFromCart;
+
   function renderCart() {
     list.innerHTML = "";
     if (!cart.size) {
@@ -119,17 +148,7 @@
     event.stopPropagation();
     var product = getProduct(button.getAttribute("data-add-id"));
     if (!product) return;
-    var key = String(product.id);
-    var item = cart.get(key) || {
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      unit: unitPrice(product.price),
-      qty: 0
-    };
-    item.qty += 1;
-    cart.set(key, item);
-    updateCount();
+    addToCart(product.id, 1);
     var oldText = button.textContent;
     button.textContent = "اضافه شد ✓";
     window.setTimeout(function () { button.textContent = oldText; }, 900);
