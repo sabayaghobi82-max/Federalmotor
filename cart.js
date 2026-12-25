@@ -13,3 +13,28 @@ function render(){list.innerHTML="";if(!cart.size){list.textContent="سبد خر
 fab.onclick=function(){render();overlay.classList.add("open")};overlay.querySelector(".fm-cart-close").onclick=function(){overlay.classList.remove("open")};overlay.onclick=function(e){if(e.target===overlay)overlay.classList.remove("open")};overlay.querySelector(".fm-cart-clear").onclick=function(){cart.clear();count();render()};
 overlay.querySelector(".fm-cart-send").onclick=function(){if(!cart.size){alert("سبد خرید خالی است.");return}var lines=[],i=1,total=0,allPriced=true;cart.forEach(function(p){lines.push(i+". "+p.name+" | تعداد: "+p.qty+(p.price?" | قیمت واحد: "+p.price:""));i++;if(p.unit===null)allPriced=false;else total+=p.unit*p.qty});var msg="سلام، لطفاً سفارش زیر را ثبت کنید:\n\n"+lines.join("\n")+"\n\n"+(allPriced?"جمع کل: "+fmt(total):"لطفاً قیمت موارد بدون قیمت را اعلام کنید.")+"\n\nلطفاً موجودی و هزینه ارسال را نیز تأیید بفرمایید.";window.open("https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg),"_blank")};
 })();
+
+/* Keep direct contact links only in the dedicated contact section.
+   Remove legacy contact/order actions from product-detail dialogs and floating CTAs. */
+(function(){
+  function cleanLegacyActions(){
+    var nodes=document.querySelectorAll('button,a,[role="button"]');
+    nodes.forEach(function(el){
+      var label=(el.innerText||el.textContent||"").replace(/\s+/g," ").trim();
+      if(!label)return;
+      var inContact=!!el.closest('footer,[id*="contact" i],[class*="contact" i],[data-section*="contact" i]');
+      var dialog=el.closest('[role="dialog"],dialog,[class*="modal" i],[class*="popup" i],[class*="lightbox" i]');
+      if(!inContact && dialog && (label==="واتساپ" || label==="تماس برای سفارش")){
+        el.remove();
+        return;
+      }
+      if(!inContact && label==="تماس با ما"){
+        var pos="";
+        try{pos=window.getComputedStyle(el).position}catch(e){}
+        if(pos==="fixed" || el.closest('[style*="position: fixed"],[style*="position:fixed"]')) el.remove();
+      }
+    });
+  }
+  cleanLegacyActions();
+  new MutationObserver(cleanLegacyActions).observe(document.documentElement,{childList:true,subtree:true});
+})();
