@@ -141,19 +141,6 @@
       : "جمع کل پس از اعلام قیمت موارد بدون قیمت مشخص می‌شود.";
   }
 
-  document.addEventListener("click", function (event) {
-    var button = event.target.closest("[data-add-id]");
-    if (!button) return;
-    event.preventDefault();
-    event.stopPropagation();
-    var product = getProduct(button.getAttribute("data-add-id"));
-    if (!product) return;
-    addToCart(product.id, 1);
-    var oldText = button.textContent;
-    button.textContent = "اضافه شد ✓";
-    window.setTimeout(function () { button.textContent = oldText; }, 900);
-  });
-
   fab.addEventListener("click", function () {
     renderCart();
     overlay.classList.add("open");
