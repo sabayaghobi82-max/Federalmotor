@@ -10,7 +10,7 @@
     ".fm-cart-fab b{background:#b51f32;border-radius:50%;padding:2px 7px}",
     ".fm-cart-panel{position:fixed;z-index:9999;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}",
     ".fm-cart-panel.open{display:flex}",
-    ".fm-cart-box{background:#fff;color:#18243a;width:min(100%,560px);max-height:calc(100dvh - 16px);max-height:calc(100vh - 16px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box;border-radius:20px 20px 0 0;padding:20px;font-family:Tahoma,Arial,sans-serif}",
+    ".fm-cart-box{background:#fff;color:#18243a;width:min(100%,560px);height:82vh;height:82dvh;max-height:82vh;max-height:82dvh;min-height:0;flex:0 1 82vh;overflow-y:scroll;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;box-sizing:border-box;border-radius:20px 20px 0 0;padding:20px;font-family:Tahoma,Arial,sans-serif}",
     ".fm-cart-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eee}",
     ".fm-cart-name{flex:1;font-size:13px;line-height:1.8}",
     ".fm-cart-qty{display:flex;align-items:center;gap:7px}",
@@ -150,6 +150,20 @@
   overlay.querySelector(".fm-cart-close").addEventListener("click", function () {
     overlay.classList.remove("open");
   });
+  var touchStartY = 0;
+  overlay.addEventListener("touchstart", function (event) {
+    if (event.touches && event.touches.length) touchStartY = event.touches[0].clientY;
+  }, { passive: true });
+  overlay.addEventListener("touchmove", function (event) {
+    if (!event.touches || !event.touches.length) return;
+    var delta = touchStartY - event.touches[0].clientY;
+    if (Math.abs(delta) < 3) return;
+    if (event.target.closest && event.target.closest(".fm-cart-box")) {
+      overlay.querySelector(".fm-cart-box").scrollTop += delta;
+      touchStartY = event.touches[0].clientY;
+      event.preventDefault();
+    }
+  }, { passive: false });
   overlay.addEventListener("click", function (event) {
     if (event.target === overlay) overlay.classList.remove("open");
   });
