@@ -38,14 +38,14 @@
       if (!button || card.querySelector(".fm-product-quantity")) return;
       var wrap = document.createElement("div");
       wrap.className = "fm-product-quantity";
-      wrap.innerHTML = '<span>تعداد</span><div class="fm-product-quantity-controls"><button type="button" class="fm-qty-minus" aria-label="کم کردن">−</button><input type="number" min="1" max="999999" step="1" value="1" inputmode="numeric" aria-label="تعداد محصول"><button type="button" class="fm-qty-plus" aria-label="زیاد کردن">+</button></div>';
+      wrap.innerHTML = '<span>تعداد</span><div class="fm-product-quantity-controls"><button type="button" class="fm-qty-minus" aria-label="کم کردن">−</button><input type="number" min="0" max="999999" step="1" value="0" inputmode="numeric" aria-label="تعداد محصول"><button type="button" class="fm-qty-plus" aria-label="زیاد کردن">+</button></div>';
       var bottom = card.querySelector(".product-bottom");
       if (bottom) card.insertBefore(wrap, bottom);
       else card.appendChild(wrap);
       var input = wrap.querySelector("input");
       function normalize() {
         var n = Math.floor(Number(input.value));
-        if (!Number.isFinite(n) || n < 1) n = 1;
+        if (!Number.isFinite(n) || n < 0) n = 0;
         if (n > 999999) n = 999999;
         input.value = String(n);
         return n;
@@ -53,11 +53,12 @@
       wrap.addEventListener("click", function(e) { e.stopPropagation(); });
       input.addEventListener("change", normalize);
       input.addEventListener("blur", normalize);
-      wrap.querySelector(".fm-qty-minus").addEventListener("click", function() { input.value = String(Math.max(1, normalize() - 1)); });
+      wrap.querySelector(".fm-qty-minus").addEventListener("click", function() { input.value = String(Math.max(0, normalize() - 1)); });
       wrap.querySelector(".fm-qty-plus").addEventListener("click", function() { input.value = String(Math.min(999999, normalize() + 1)); });
       button.addEventListener("click", function(e) {
         e.stopPropagation();
         var qty = normalize();
+        if (qty === 0) return;
         var id = Number(button.getAttribute("data-add-id"));
         if (addToCart(id, qty)) {
           var original = button.textContent;
