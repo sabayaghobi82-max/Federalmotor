@@ -5,6 +5,10 @@
   var PHONE = "989122127283";
   var cart = new Map();
   var css = [
+    ".fm-product-quantity{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:9px 0;border-top:1px solid #f0f1f4;font-size:11px;color:#687386}",
+    ".fm-product-quantity-controls{display:flex;align-items:center;gap:5px}",
+    ".fm-product-quantity-controls button{width:28px;height:28px;border:0;border-radius:7px;background:#eef1f5;color:#18243a;font-weight:800;cursor:pointer}",
+    ".fm-product-quantity-controls input{width:76px;height:32px;border:1px solid #dfe4ec;border-radius:7px;text-align:center;direction:ltr;font-weight:700;color:#18243a;background:#fff;padding:3px}",
     ".fm-add-cart{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;padding:9px 10px;background:#d72d3c;color:#fff;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}",
     ".fm-cart-fab{position:fixed;z-index:9998;left:16px;bottom:18px;border:0;border-radius:999px;padding:14px 18px;background:#101d35;color:#fff;font-weight:700;box-shadow:0 6px 24px #0004;cursor:pointer}",
     ".fm-cart-fab b{background:#b51f32;border-radius:50%;padding:2px 7px}",
@@ -28,6 +32,41 @@
   style.textContent = css;
   document.head.appendChild(style);
 
+  function attachProductQuantityControls() {
+    document.querySelectorAll(".product").forEach(function(card) {
+      var button = card.querySelector(".fm-add-cart");
+      if (!button || card.querySelector(".fm-product-quantity")) return;
+      var wrap = document.createElement("div");
+      wrap.className = "fm-product-quantity";
+      wrap.innerHTML = '<span>تعداد</span><div class="fm-product-quantity-controls"><button type="button" class="fm-qty-minus" aria-label="کم کردن">−</button><input type="number" min="1" max="999999" step="1" value="1" inputmode="numeric" aria-label="تعداد محصول"><button type="button" class="fm-qty-plus" aria-label="زیاد کردن">+</button></div>';
+      var bottom = card.querySelector(".product-bottom");
+      if (bottom) card.insertBefore(wrap, bottom);
+      else card.appendChild(wrap);
+      var input = wrap.querySelector("input");
+      function normalize() {
+        var n = Math.floor(Number(input.value));
+        if (!Number.isFinite(n) || n < 1) n = 1;
+        if (n > 999999) n = 999999;
+        input.value = String(n);
+        return n;
+      }
+      wrap.addEventListener("click", function(e) { e.stopPropagation(); });
+      input.addEventListener("change", normalize);
+      input.addEventListener("blur", normalize);
+      wrap.querySelector(".fm-qty-minus").addEventListener("click", function() { input.value = String(Math.max(1, normalize() - 1)); });
+      wrap.querySelector(".fm-qty-plus").addEventListener("click", function() { input.value = String(Math.min(999999, normalize() + 1)); });
+      button.addEventListener("click", function(e) {
+        e.stopPropagation();
+        var qty = normalize();
+        var id = Number(button.getAttribute("data-add-id"));
+        if (addToCart(id, qty)) {
+          var original = button.textContent;
+          button.textContent = "اضافه شد ✓";
+          window.setTimeout(function() { button.textContent = original; }, 1300);
+        }
+      });
+    });
+  }
   function format(n) {
     return Number(n).toLocaleString("fa-IR");
   }
@@ -192,5 +231,6 @@
       "\n\nلطفاً موجودی و هزینه ارسال را نیز تأیید بفرمایید.";
     window.open("https://wa.me/" + PHONE + "?text=" + encodeURIComponent(message), "_blank");
   });
+  attachProductQuantityControls();
   updateCount();
 })();
